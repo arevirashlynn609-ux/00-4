@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>全能风水八字测算</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,"PingFang SC",sans-serif}
+    body{background:#e6f7ff;padding:16px;max-width:500px;margin:0 auto;color:#333}
+    .title{text-align:center;font-size:26px;color:#165DFF;margin:10px 0 22px;font-weight:bold}
+    .card{background:white;border-radius:20px;padding:24px;margin-bottom:20px;box-shadow:0 4px 14px rgba(22,93,255,0.1)}
+    .item{margin-bottom:18px}
+    .item label{display:block;margin-bottom:8px;font-size:15px;font-weight:500;color:#222}
+    input,select{width:100%;padding:14px;border:1px solid #d1e7ff;border-radius:14px;font-size:16px;outline:none}
+    input:focus,select:focus{border-color:#165DFF}
+    .btn{width:100%;padding:17px;border-radius:16px;border:none;background:#165DFF;color:white;font-size:18px;font-weight:bold;margin-top:6px}
+    .btn:active{transform:scale(0.97)}
+    .result{background:white;border-radius:20px;padding:26px;line-height:1.85;font-size:16px;white-space:pre-line;margin-top:10px;display:none}
+    .result h3{color:#165DFF;text-align:center;margin-bottom:16px;font-size:20px}
+  </style>
+</head>
+<body>
+
+  <h1 class="title">🧧 全能风水八字测算</h1>
+
+  <div class="card">
+    <div class="item">
+      <label>出生日期（阳历）</label>
+      <input type="date" id="birthDate" required>
+    </div>
+    <div class="item">
+      <label>出生时间</label>
+      <input type="time" id="birthTime" required>
+    </div>
+    <div class="item">
+      <label>姓名</label>
+      <input type="text" id="name" placeholder="请输入姓名">
+    </div>
+    <div class="item">
+      <label>性别</label>
+      <select id="gender">
+        <option value="男">男</option>
+        <option value="女">女</option>
+      </select>
+    </div>
+    <div class="item">
+      <label>当前所在地</label>
+      <input type="text" id="addr" placeholder="例如：广东省广州市">
+    </div>
+    <button class="btn" onclick="calcFull()">✨ 立即全面测算</button>
+  </div>
+
+  <div class="result" id="result"></div>
+
+<script>
+function calcFull(){
+  const birth = document.getElementById("birthDate").value;
+  const time = document.getElementById("birthTime").value;
+  const name = document.getElementById("name").value;
+  const gender = document.getElementById("gender").value;
+  const addr = document.getElementById("addr").value;
+
+  if(!birth || !time || !name || !addr){
+    alert("请填写完整信息！");
+    return;
+  }
+
+  const date = new Date(birth);
+  const y = date.getFullYear();
+  const m = date.getMonth()+1;
+  const d = date.getDate();
+  const h = parseInt(time.split(":")[0]) || 0;
+
+  // ===== 全功能测算 =====
+  const wuxing = getWuXing(y);
+  const ming = getMingGua(y,gender);
+  const dir = getDir(ming);
+  const color = getColor(wuxing);
+  const nayin = getNaYin(y);
+  const qiangruo = getQiangRuo(y);
+  const cai = getCaiYun(wuxing,gender);
+  const hun = getHunYin(wuxing,gender);
+  const jian = getJianKang(wuxing);
+  const xingYe = getHangYe(wuxing);
+  const liuNian = getLiuNian(y);
+  const feng = getFeng(ming,dir);
+  const nameInfo = getNameXing(name);
+
+  const res = `
+🧧 【全能个人风水命盘报告】
+
+姓名：${name}（${nameInfo}）
+性别：${gender}
+出生：${birth} ${time}
+所在地：${addr}
+
+====================
+📌 一、基础八字命理
+====================
+• 纳音五行：${nayin}
+• 本命属性：${wuxing} 命
+• 八字强弱：${qiangruo}
+• 风水命卦：${ming} 卦
+
+====================
+🎋 二、专属吉运
+====================
+• 最佳吉位：${dir}
+• 幸运颜色：${color}
+• 适合行业：${xingYe}
+
+====================
+💰 三、财运分析
+====================
+${cai}
+
+====================
+❤️ 四、婚姻感情
+====================
+${hun}
+
+====================
+🏥 五、健康运势
+====================
+${jian}
+
+====================
+📅 六、流年整体运势
+====================
+${liuNian}
+
+====================
+🏮 七、家居风水布局
+====================
+${feng}
+
+====================
+✨ 终极总结
+====================
+你是【${wuxing}】${qiangruo}之命，自带贵气。
+只要顺应五行、布局吉位【${dir}】、多用幸运色【${color}】，
+未来必定事业兴旺、财运亨通、家庭美满、平安吉祥！
+`;
+
+  const el = document.getElementById("result");
+  el.innerText = res;
+  el.style.display = "block";
+}
+
+// 五行
+function getWuXing(y){
+  const arr = ["金","木","水","火","土"];
+  return arr[(y-1924)%5];
+}
+
+// 命卦
+function getMingGua(y,gender){
+  const g = (y-1900)%9;
+  let code;
+  if(gender==="男") code = (9-g)%9;
+  else code = (g+6)%9;
+  const map = {1:"坎",2:"坤",3:"震",4:"巽",6:"乾",7:"兑",8:"艮",9:"离"};
+  return map[code] || "中";
+}
+
+// 吉位
+function getDir(gua){
+  const d = {"坎":"北方","坤":"西南","震":"东方","巽":"东南","乾":"西北","兑":"西方","艮":"东北","离":"南方","中":"中央"};
+  return d[gua] || "东方";
+}
+
+// 幸运色
+function getColor(w){
+  const c = {"金":"白、金、银","木":"绿、青","水":"黑、蓝","火":"红、紫","土":"黄、咖啡"};
+  return c[w];
+}
+
+// 纳音
+function getNaYin(y){
+  const list = ["海中金","炉中火","大林木","路旁土","剑锋金","山头火","涧下水","城头土","白腊金","杨柳木","泉中水","屋上土","霹雳火","松柏木","长流水","沙中金","山下火","平地木","壁上土","金箔金","覆灯火","天河水","大驿土","钗钏金","桑柘木","溪下水","沙中土","天上火","石榴木","大海水"];
+  return list[(y-1924)%30];
+}
+
+// 强弱
+function getQiangRuo(y){
+  return y%2===0 ? "偏强（气场足）" : "中和（运势稳）";
+}
+
+// 财运
+function getCaiYun(w,g){
+  const ca = {
+    "金":"正财稳健，中年大发，理财保守收益高，不宜投机",
+    "木":"智慧生财，技术/文化求财最顺，越努力越富有",
+    "水":"财源流动，适合人际、服务、贸易，偏财旺盛",
+    "火":"行动力生财，事业型财运，中年后步步高升",
+    "土":"财库厚实，不动产、实业最旺，积累必富贵"
+  };
+  return ca[w] + (g==="男"?" 易得贵人送财。":" 旺夫/旺妻财运。");
+}
+
+// 婚姻
+function getHunYin(w,g){
+  const hy = {
+    "金":"忠诚重情，婚姻稳定，伴侣能干顾家",
+    "木":"温柔体贴，家庭和睦，一生幸福美满",
+    "水":"浪漫多情，沟通顺畅，婚姻和谐甜蜜",
+    "火":"热情直接，婚姻充满活力，恩爱长久",
+    "土":"稳重顾家，责任心极强，婚姻安稳长久"
+  };
+  return hy[w] + (g==="男"?" 妻子贤惠，家运兴旺。":" 丈夫疼宠，福气满满。");
+}
+
+// 健康
+function getJianKang(w){
+  const jk = {
+    "金":"注意呼吸、咽喉、肺部，多运动、少熬夜",
+    "木":"注意肝胆、颈椎、睡眠，保持作息规律",
+    "水":"注意肾脏、泌尿、肠胃，少吃生冷",
+    "火":"注意心脏、血压、眼睛，少急躁、多静心",
+    "土":"注意脾胃、消化、饮食，规律最重要"
+  };
+  return jk[w];
+}
+
+// 行业
+function getHangYe(w){
+  const hy = {
+    "金":"金融、会计、法律、五金、珠宝、汽车",
+    "木":"教育、医疗、文创、花卉、木材、图书",
+    "水":"物流、旅游、电商、娱乐、水产、贸易",
+    "火":"能源、餐饮、电子、美容、演艺、光电",
+    "土":"房地产、建筑、农业、矿业、建材、土地"
+  };
+  return hy[w];
+}
+
+// 流年
+function getLiuNian(y){
+  return "整体运势稳步上升，贵人运旺盛，事业顺利、财运向好、家庭和睦，只要把握机会，必有大收获！";
+}
+
+// 风水
+function getFeng(ming,dir){
+  return `
+• 床头朝向【${dir}】→ 利睡眠、健康、贵人运
+• 办公座位面向【${dir}】→ 提升事业效率
+• 家中【${dir}】保持明亮整洁 → 催旺财运
+• 多用幸运色装饰、衣物 → 增强自身气场
+• 保持通风采光，气场流通则运势畅通
+`;
+}
+
+// 姓名性格
+function getNameXing(name){
+  const len = name.length;
+  if(len===1) return "独立果断，领导力强";
+  if(len===2) return "温和稳重，人缘极佳";
+  if(len===3) return "聪明灵活，才华横溢";
+  return "大气稳重，富贵之相";
+}
+</script>
+</body>
+</html>
